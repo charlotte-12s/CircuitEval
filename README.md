@@ -1,6 +1,6 @@
-# TestBrain
+# CircuitEval
 
-基于 LLM 的智能测试用例生成平台，支持多模型接入、知识库管理和向量检索。
+基于 LLM 的智能测试用例生成与电路仿真评测平台，支持多模型接入、知识库管理和向量检索。
 
 ## 最佳实践
 
@@ -27,8 +27,8 @@
 ### 1. 克隆项目
 
 ```bash
-git clone https://github.com/charlotte-12s/TestBrain.git
-cd TestBrain
+git clone https://github.com/charlotte-12s/CircuitEval.git
+cd CircuitEval
 ```
 
 ### 2. 安装依赖
@@ -72,7 +72,7 @@ python manage.py runserver
 ## 项目结构
 
 ```
-TestBrain/
+CircuitEval/
 ├── apps/
 │   ├── agents/          # AI 代理模块（生成、分析、评审）
 │   ├── core/            # 核心应用（视图、模型、表单）

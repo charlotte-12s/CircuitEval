@@ -1,5 +1,5 @@
 """
-URL configuration for test_brain project.
+URL configuration for circuit_eval project.
 """
 
 from django.contrib import admin

@@ -1,5 +1,5 @@
 """
-Django settings for test_brain project.
+Django settings for CircuitEval project.
 """
 
 import os
@@ -92,7 +92,7 @@ WSGI_APPLICATION = 'config.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'test_brain_db',
+        'NAME': 'circuit_eval_db',
         'USER': 'root',
         'PASSWORD': '123456',
         'HOST': 'localhost',
@@ -137,7 +137,7 @@ LLM_PROVIDERS = {
         'model': 'deepseek-chat', #可以切换, deepseek-reasoner即【深度思考】模式, 可能会稍微慢一些
         # 'model': 'deepseek-reasoner',
         'api_base': 'https://api.chatanywhere.tech/v1',  # 使用ChatAnywhere代理服务
-        'api_key': 'sk-jYWGIjpdyKIUh2UcWgUQlD6RI4nfmDphwnFDhLLOyeaF6I2r',  # DeepSeek API密钥（或使用环境变量：os.getenv('DEEPSEEK_API_KEY', '')）
+        'api_key': os.getenv('DEEPSEEK_API_KEY', ''),
         'temperature': 1.0,
         'max_tokens': 8192,  #deepseek-chat的max_tokens为8192
         # 'max_tokens': 64000, #deepseek-reasoner的max_tokens为64000
@@ -154,7 +154,7 @@ LLM_PROVIDERS = {
         'name': 'OpenAI',
         'model': 'gpt-3.5-turbo',
         'api_base': 'https://api.chatanywhere.tech/v1',  # 使用ChatAnywhere代理服务
-        'api_key': 'sk-jYWGIjpdyKIUh2UcWgUQlD6RI4nfmDphwnFDhLLOyeaF6I2r',  # OpenAI API密钥（或使用环境变量：os.getenv('OPENAI_API_KEY', '')）
+        'api_key': os.getenv('OPENAI_API_KEY', ''),
         'temperature': 0.7,
         'max_tokens': 200000,
     }

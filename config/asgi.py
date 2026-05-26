@@ -1,5 +1,5 @@
 """
-ASGI config for test_brain project.
+ASGI config for circuit_eval project.
 """
 
 import os

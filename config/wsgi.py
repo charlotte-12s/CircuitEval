@@ -1,5 +1,5 @@
 """
-WSGI config for test_brain project.
+WSGI config for circuit_eval project.
 """
 
 import os

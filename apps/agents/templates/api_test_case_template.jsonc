@@ -24,7 +24,7 @@
     "createName": null,
     "updateName": null,
     "deleteName": null,
-    "tags": "['TestBrain']",
+    "tags": "['CircuitEval']",
     "passRate": "NONE",
     "request": {
       "polymorphicName": "MsHTTPElement",
