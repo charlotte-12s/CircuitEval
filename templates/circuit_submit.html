@@ -1,0 +1,306 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}TestBrain - 电路仿真作业评测{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/github-markdown-css@5.2.0/github-markdown.min.css">
+<style>
+    .circuit-submit-container {
+        display: flex;
+        gap: 20px;
+        height: calc(100vh - 120px);
+        min-height: 600px;
+        margin-top: 20px;
+    }
+    
+    .left-panel {
+        flex: 0 0 50%;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .right-panel {
+        flex: 0 0 50%;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+    
+    .code-editor-section {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        border: 1px solid #dee2e6;
+        border-radius: 4px;
+        background: white;
+    }
+    
+    .code-editor-header {
+        padding: 10px 15px;
+        background: #f8f9fa;
+        border-bottom: 1px solid #dee2e6;
+        font-weight: 500;
+    }
+    
+    .code-editor-wrapper {
+        flex: 1;
+        position: relative;
+    }
+    
+    #netlist-editor {
+        width: 100%;
+        height: 100%;
+        border: none;
+        padding: 15px;
+        font-family: 'Courier New', monospace;
+        font-size: 14px;
+        resize: none;
+        outline: none;
+    }
+    
+    .metrics-table-section {
+        flex: 0 0 auto;
+        border: 1px solid #dee2e6;
+        border-radius: 4px;
+        background: white;
+        max-height: 300px;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .metrics-table-header {
+        padding: 10px 15px;
+        background: #f8f9fa;
+        border-bottom: 1px solid #dee2e6;
+        font-weight: 500;
+    }
+    
+    .metrics-table-wrapper {
+        flex: 1;
+        overflow-y: auto;
+    }
+    
+    .metrics-table {
+        width: 100%;
+        margin: 0;
+        border-collapse: collapse;
+    }
+    
+    .metrics-table th {
+        background: #f8f9fa;
+        padding: 10px;
+        text-align: left;
+        font-weight: 600;
+        border-bottom: 2px solid #dee2e6;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+    }
+    
+    .metrics-table td {
+        padding: 10px;
+        border-bottom: 1px solid #dee2e6;
+    }
+    
+    .metrics-table tr:hover {
+        background: #f8f9fa;
+    }
+    
+    .status-icon {
+        font-size: 18px;
+    }
+    
+    .status-pass {
+        color: #28a745;
+    }
+    
+    .status-fail {
+        color: #dc3545;
+    }
+    
+    .status-unknown {
+        color: #6c757d;
+    }
+    
+    .report-section {
+        flex: 1;
+        border: 1px solid #dee2e6;
+        border-radius: 4px;
+        background: white;
+        display: flex;
+        flex-direction: column;
+        min-height: 300px;
+    }
+    
+    .report-header {
+        padding: 10px 15px;
+        background: #f8f9fa;
+        border-bottom: 1px solid #dee2e6;
+        font-weight: 500;
+    }
+    
+    .report-content {
+        flex: 1;
+        padding: 20px;
+        overflow-y: auto;
+    }
+    
+    .report-content.markdown-body {
+        box-sizing: border-box;
+        min-width: 200px;
+        max-width: 100%;
+        margin: 0;
+        font-size: 14px;
+    }
+    
+    .submit-section {
+        padding: 15px;
+        background: #f8f9fa;
+        border-top: 1px solid #dee2e6;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(255, 255, 255, 0.95);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+        flex-direction: column;
+    }
+    
+    .loading-overlay.active {
+        display: flex;
+    }
+    
+    .spinner-border {
+        width: 3rem;
+        height: 3rem;
+        border-width: 0.3em;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 40px;
+        color: #6c757d;
+    }
+    
+    .empty-state i {
+        font-size: 48px;
+        margin-bottom: 15px;
+        opacity: 0.5;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="circuit-submit-container">
+    <!-- 左侧：代码编辑器 -->
+    <div class="left-panel">
+        <div class="code-editor-section">
+            <div class="code-editor-header">
+                <i class="fas fa-code"></i> SPICE Netlist 代码编辑器
+            </div>
+            <div class="code-editor-wrapper">
+                <textarea 
+                    id="netlist-editor" 
+                    placeholder="请输入SPICE Netlist代码，例如：
+
+* 共射放大电路
+V1 1 0 DC 12
+R1 1 2 10k
+R2 2 0 2k
+Q1 3 2 0 NPN
+.model NPN NPN
+.op
+.end"
+                ></textarea>
+            </div>
+            <div class="submit-section">
+                <div>
+                    <label for="llm-provider" class="mr-2">选择大模型:</label>
+                    <select class="form-control form-control-sm d-inline-block" id="llm-provider" style="width: auto;">
+                        {% for provider_key, provider_config in llm_providers.items %}
+                            <option value="{{ provider_key }}" {% if llm_provider == provider_key %}selected{% endif %}>
+                                {{ provider_config.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <button id="submit-btn" class="btn btn-primary">
+                    <i class="fas fa-paper-plane"></i> 提交评测
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 右侧：指标对比表格 + 诊断报告 -->
+    <div class="right-panel">
+        <!-- 顶部：关键指标对比表格 -->
+        <div class="metrics-table-section">
+            <div class="metrics-table-header">
+                <i class="fas fa-chart-line"></i> 关键指标对比
+            </div>
+            <div class="metrics-table-wrapper">
+                <table class="metrics-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 30%;">指标名称</th>
+                            <th style="width: 25%;">学生值</th>
+                            <th style="width: 25%;">标准值</th>
+                            <th style="width: 20%;">状态</th>
+                        </tr>
+                    </thead>
+                    <tbody id="metrics-table-body">
+                        <tr>
+                            <td colspan="4" class="empty-state">
+                                <i class="fas fa-clipboard-list"></i>
+                                <div>提交评测后将显示指标对比</div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- 底部：诊断报告 -->
+        <div class="report-section">
+            <div class="report-header">
+                <i class="fas fa-file-alt"></i> AI 诊断报告
+            </div>
+            <div class="report-content markdown-body" id="report-content">
+                <div class="empty-state">
+                    <i class="fas fa-file-medical"></i>
+                    <div>提交评测后将显示诊断报告</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loading-overlay">
+    <div class="spinner-border text-primary" role="status">
+        <span class="sr-only">加载中...</span>
+    </div>
+    <div class="mt-3">
+        <strong>正在分析电路，请稍候...</strong>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<!-- Markdown渲染库 -->
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="{% static 'js/circuit_submit.js' %}"></script>
+{% endblock %}
+

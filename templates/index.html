@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}电路仿真评测系统 - 首页{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        欢迎使用电路仿真评测系统
+    </div>
+    <div class="card-body">
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <h3>{{ total_problems }}</h3>
+                        <p class="mb-0">电路题目数</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <h3>{{ total_submissions }}</h3>
+                        <p class="mb-0">总提交数</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <h3>{{ completed_count }}</h3>
+                        <p class="mb-0">已完成</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <h3>{{ pending_count }}</h3>
+                        <p class="mb-0">待分析</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>最近题目</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if recent_problems %}
+                            <ul class="list-group">
+                                {% for problem in recent_problems %}
+                                <li class="list-group-item">
+                                    <a href="/circuit/submit/?problem_id={{ problem.id }}">{{ problem.title }}</a>
+                                    <small class="text-muted float-right">{{ problem.created_at|date:"Y-m-d" }}</small>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        {% else %}
+                            <p class="text-muted">暂无题目</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>最近提交</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if recent_submissions %}
+                            <ul class="list-group">
+                                {% for submission in recent_submissions %}
+                                <li class="list-group-item">
+                                    <span class="badge badge-{% if submission.status == 'completed' %}success{% elif submission.status == 'failed' %}danger{% else %}warning{% endif %}">
+                                        {{ submission.get_status_display }}
+                                    </span>
+                                    {% if submission.problem %}
+                                        <a href="/circuit/report/{{ submission.id }}/">{{ submission.problem.title }}</a>
+                                    {% else %}
+                                        自由提交
+                                    {% endif %}
+                                    <small class="text-muted float-right">{{ submission.created_at|date:"Y-m-d H:i" }}</small>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        {% else %}
+                            <p class="text-muted">暂无提交记录</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 
